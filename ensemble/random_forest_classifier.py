@@ -1,12 +1,9 @@
 import numpy as np
-from numpy.typing import NDArray , ArrayLike
-from sklearn.metrics import mean_squared_error  , accuracy_score
-from sklearn.datasets import make_classification
+from numpy.typing import ArrayLike
 from collections import Counter
-from sklearn.model_selection import train_test_split
 
 class Node :
-    """Creating Nodes for the Decision Tree Regressor"""
+    """Creating Nodes for the Decision Tree Classifier"""
     def __init__(self , feature=None , threshold=None , right=None , left=None , is_leaf = False , value = None):
         self.feature = feature # Index of the feature to split on
         self.threshold = threshold # THreshold where the node splits to other nodes
@@ -14,7 +11,6 @@ class Node :
         self.left = left # Point to the Node in the left
         self.is_leaf = is_leaf # Is a leaf node (End Node)
         self.value = value # Value of Node - Only if it is a leaf node
-
 
 class DecisionTreeClassifier:
     def __init__(self, max_depth=5, min_samples_split=2):
@@ -109,19 +105,49 @@ class DecisionTreeClassifier:
         #return np.array([y for y in self.predict_one(self.root_node , np.array(X))])
         return np.array([self.predict_one(self.root_node , x) for x in np.array(X)])
 
+class RandomForestClassifier :
+    def __init__(self , n_estimators:int=100 , max_depth:int=5 ,min_samples_split:int=2):
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
 
-# Get the random values of the datasets
-X , y = make_classification()
+    def fit(self , X:ArrayLike=None , y:ArrayLike=None):
+        """Fit the Random Forest Classifier"""
 
-X_train , X_test , y_train , y_test = train_test_split(X ,y ,test_size = 0.2)
+        self.X = np.asarray(X)
+        self.y = np.asarray(y)
+        
+        self._trees = []
+        for _ in range(self.n_estimators):
+            tree = DecisionTreeClassifier()
 
-model = DecisionTreeClassifier()
+            tree.fit(self.X , self.y)
+            
+            self._trees.append(tree)
 
-model.fit(X_train , y_train)
+    def predict(self , X):
+        samples , features = np.asarray(X).shape
+        predictions = []
 
-y_pred = model.predict(X_test)
+        y_pred = []
+        for tree in self._trees :
+            pred = tree.predict(X)
+            y_pred.append(pred)
+        
+        print(y_pred)
+        #most_common = Counter(y_pred).most_common(1)[0]
+        #predictions.append(most_common)
 
-acc = accuracy_score(y_test , y_pred)
+X = np.random.randn(100 , 10)
+y = np.random.randint(0 , 1 , size=(100 , 2))
 
-print(acc)
-  
+model = RandomForestClassifier(n_estimators=5)
+
+model.fit(X ,y)
+
+y_pred = model.predict(X)
+
+
+
+
+

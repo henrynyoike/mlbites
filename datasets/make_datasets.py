@@ -37,8 +37,10 @@ def make_classification(
     
     # Get the random values of the datasets
     X = np.random.uniform(size=out_shape) # Uniform distribution of samples
-    y = np.random.randint(low = 0 , high = n_classes , size=(n_samples , 1) , dtype=int)
+    y_out = np.random.randint(low = 0 , high = n_classes , size=(n_samples , 1) , dtype=int)
 
+    y = np.array([y_val.item() for y_val in y_out])
+    
     if n_repeated > 0 :
         repeat_set = np.random.uniform(size=(1 , n_features)) # Get one sample to repeat
         repeated = np.repeat(repeat_set , n_repeated , axis=0)
@@ -49,7 +51,4 @@ def make_classification(
     
     data = (X , y)
     return data
-
-
-
 

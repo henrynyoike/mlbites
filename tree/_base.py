@@ -13,7 +13,7 @@ class Node :
         self.value = value # Value of Node - Only if it is a leaf node
 
 class DecisionTreeRegressor:
-    def __init__(self , min_samples_split:int=2 , max_depth:int=2):
+    def __init__(self , min_samples_split:int=2 , max_depth:int=15):
         self.min_samples_split = min_samples_split
         self.max_depth = max_depth
         self._fitted = False
@@ -28,12 +28,12 @@ class DecisionTreeRegressor:
     
     def _build_tree(self ,X:ArrayLike=None , y:ArrayLike=None , current_depth:int=0):
         if current_depth >= self.max_depth or X.shape[0] < self.min_samples_split :
-            return Node(is_leaf=True,value=np.mean(y)) #
+            return Node(is_leaf=True,value=np.mean(y , axis=0)) #
         
         best_feature , best_threshold = self._best_split(X , y)
 
         if best_feature == None or best_threshold == None :
-            return Node(is_leaf=True ,value=np.mean(y))
+            return Node(is_leaf=True ,value=np.mean(y , axis=0))
         
         left_data = X[: , best_feature] <= best_threshold # Get the boolean values that agree with the threshold
         right_data = X[: , best_feature] > best_threshold
@@ -61,7 +61,7 @@ class DecisionTreeRegressor:
 
                 score = (len(left) * np.var(left) + len(right) * np.var(right)) / n_samples
 
-                if score < best_score : # If thew score is greater than the previous one
+                if score < best_score : # If the score is greater than the previous one
                     best_score = score
                     best_feature , best_threshold = feature , threshold
         return best_feature , best_threshold
@@ -70,28 +70,13 @@ class DecisionTreeRegressor:
         if node.value is not None :
             return node.value
 
-        #print(X[node.feature] <= node.threshold)
         if X[node.feature] <= node.threshold :
             return self.predict_one(node.left , X)
-       #print(X[node.feature] <= node.threshold)  
 
         return self.predict_one(node.right , X)
 
     def predict(self , X:ArrayLike=None):
-        #return np.array([y for y in self.predict_one(self.root_node , np.array(X))])
         return np.array([self.predict_one(self.root_node , x) for x in np.array(X)])
-
-
-
-
-
-
-
-
-
-
-
-
 
 class DecisionTreeClassifier:
     def __init__(self, max_depth=5, min_samples_split=2):
@@ -109,12 +94,13 @@ class DecisionTreeClassifier:
 
     def _build_tree(self ,X:ArrayLike=None , y:ArrayLike=None , current_depth:int=0):
         if current_depth >= self.max_depth or X.shape[0] < self.min_samples_split :
-            return Node(is_leaf=True,value=y[0]) #Choose the most_common value
-        
+            return Node(is_leaf=True,value=y[0])         
+
         best_feature , best_threshold = self._best_split(X , y)
         
         if best_feature == None or best_threshold == None :
-            return Node(is_leaf=True ,value=np.mean(y))
+            return Node(is_leaf=True ,value=Counter(y).most_common(1)[0][1]) #Choose the most_common value
+
         
         left_data = X[: , best_feature] <= best_threshold # Get the boolean values that agree with the threshold
         right_data = X[: , best_feature] > best_threshold
@@ -176,14 +162,12 @@ class DecisionTreeClassifier:
         if node.value is not None :
             return node.value
 
-        #print(X[node.feature] <= node.threshold)
         if X[node.feature] <= node.threshold :
             return self.predict_one(node.left , X)
 
         return self.predict_one(node.right , X)
 
     def predict(self , X:ArrayLike=None):
-        #return np.array([y for y in self.predict_one(self.root_node , np.array(X))])
         return np.array([self.predict_one(self.root_node , x) for x in np.array(X)])
 
 

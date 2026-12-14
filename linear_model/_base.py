@@ -45,7 +45,6 @@ class LinearRegression:
         X = np.asarray(X , dtype=float)
         return np.array(np.dot(X , self.coef_) + self.intercept_)
 
-# Creating a Logistic regression model
 class LogisticRegression :
     def __init__(self , fit_intercept:bool=True):
         self._fitted = False
@@ -75,7 +74,7 @@ class LogisticRegression :
         if self.fit_intercept_ :
             self.X = self.X - X_mean
 
-        # Get the coefficient using the Normal Equation or Least Squares Function
+        # Get the coefficient using the Normal Equation or Least Squares
         #self.coef_ = np.linalg.solve((self.X.T@self.X) , (self.X.T@self.y))
         self.coef_ , *_ = np.linalg.lstsq(self.X , self.y , rcond=None)
         
